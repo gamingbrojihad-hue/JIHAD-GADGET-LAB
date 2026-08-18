@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jihad Gadget Lab | আপনার পছন্দের অনলাইন শপ</title>
+
+<!-- ============================= APP ICONS (Home Screen) ============================= -->
+<link rel="apple-touch-icon" sizes="180x180" href="https://i.postimg.cc/65f56X42/svgviewer-output-(1).jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="https://i.postimg.cc/65f56X42/svgviewer-output-(1).jpg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://i.postimg.cc/65f56X42/svgviewer-output-(1).jpg">
+<meta name="theme-color" content="#020617"> 
+
+<!-- Tailwind CSS (CDN) -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- FontAwesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<!-- Fonts: Inter (Latin) + Hind Siliguri (Bengali) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Firebase (v9 compat) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'Hind Siliguri', 'sans-serif'], },
+        boxShadow: {
+          'glow-sky': '0 0 24px -4px rgba(56,189,248,0.45)',
+          'glow-amber': '0 0 24px -4px rgba(245,158,11,0.45)',
+          'glow-emerald': '0 0 20px -6px rgba(16,185,129,0.5)',
+        },
+        animation: {
+          'fade-in': 'fadeIn .25s ease-out',
+          'slide-up': 'slideUp .3s ease-out',
+        },
+        keyframes: {
+          fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } },
+          slideUp: { '0%': { opacity: 0, transform: 'translateY(12px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  body { font-family: 'Inter', 'Hind Siliguri', sans-serif; overflow-y: auto; } 
+  .bn { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #0b0f19; }
+  ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 8px; }
+  .glass { background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(30, 41, 59, 0.8); }
+  .glass-strong { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .drawer { transition: transform .35s cubic-bezier(.4,0,.2,1); }
+  .modal-overlay { transition: opacity .25s ease; }
+  .price-glow { text-shadow: 0 0 18px rgba(251,191,36,0.35); }
+</style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-amber-400/30">
+
+<!-- ============================= WELCOME / MANDATORY LOGIN SCREEN ============================= -->
+<div id="welcomeScreen" class="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-slate-950 p-6 transition-opacity duration-500 overflow-y-auto">
+  <div class="absolute inset-0 bg-sky-500/15 rounded-full blur-3xl scale-150 pointer-events-none"></div>
+  
+  <div class="relative flex flex-col items-center text-center max-w-sm w-full animate-fade-in my-auto py-6">
+    <div id="welcomeLogoFallback" class="w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-400 to-sky-500 flex items-center justify-center shadow-glow-amber mb-4 relative z-10">
+      <i class="fa-solid fa-microchip text-slate-950 text-3xl"></i>
+    </div>
+    <img id="welcomeLogoImg" src="" alt="Jihad Gadget Lab" class="hidden w-20 h-20 object-contain rounded-2xl shadow-2xl mb-4 relative z-10">
+
+    <h1 class="text-xl font-extrabold text-white mb-1 tracking-tight">Jihad Gadget Lab</h1>
+    <p class="text-slate-400 text-xs mb-6 bn">অ্যাপে প্রবেশ করতে ইমেইল-পাসওয়ার্ড দিয়ে সাইন ইন করুন।</p>
+
+    <!-- Email & Password Form -->
+    <div class="w-full space-y-3 text-left bg-slate-900/60 border border-slate-800/80 p-4 rounded-2xl shadow-xl">
+      <div id="nameFieldContainer" class="hidden">
+        <label class="text-xs text-slate-400 mb-1 block">Full Name</label>
+        <input id="authName" type="text" placeholder="আপনার নাম" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-400/60">
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 mb-1 block">Email</label>
+        <input id="authEmail" type="email" placeholder="example@gmail.com" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-400/60">
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 mb-1 block">Password</label>
+        <input id="authPassword" type="password" placeholder="••••••••" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-400/60">
+      </div>
+
+      <button id="authSubmitBtn" onclick="handleEmailAuth()" class="w-full bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 text-slate-950 font-bold py-2.5 rounded-xl shadow-glow-sky transition text-sm mt-1">
+        Login
+      </button>
+
+      <div class="flex items-center justify-between text-xs pt-1 text-slate-400">
+        <span id="toggleAuthText">Account নেই?</span>
+        <button type="button" onclick="toggleAuthMode()" id="toggleAuthBtn" class="text-sky-400 font-semibold hover:underline">Register করুন</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= TOASTS ============================= -->
+<div id="toastContainer" class="fixed top-4 right-4 z-[300] flex flex-col gap-2 items-end"></div>
+
+<!-- ============================= HEADER ============================= -->
+<header class="sticky top-0 z-40 glass-strong border-b border-slate-800">
+  <div id="noticeBar" class="hidden bg-gradient-to-r from-amber-500/15 via-sky-500/10 to-amber-500/15 border-b border-slate-800 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-3 py-1.5 flex items-center gap-2 text-xs sm:text-sm text-amber-300">
+      <i class="fa-solid fa-bullhorn text-amber-400 shrink-0"></i>
+      <p id="noticeText" class="truncate bn"></p>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+    <div class="flex items-center gap-3">
+      <a href="#" class="flex items-center gap-2 shrink-0 group">
+        <img id="appLogoImg" src="" alt="Logo" class="hidden h-9 w-auto object-contain rounded-lg">
+        <div id="appLogoFallback" class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-sky-500 flex items-center justify-center shadow-glow-amber group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-microchip text-slate-950 text-sm"></i>
+        </div>
+        <span class="hidden xs:block text-lg font-extrabold tracking-tight">
+          <span class="text-amber-400">Jihad Gadget</span> <span class="text-sky-400">Lab</span>
+        </span>
+      </a>
+
+      <div class="flex-1 relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+        <input id="searchInput" type="text" placeholder="Search products... পণ্য খুঁজুন"
+          class="w-full bg-slate-900/80 border border-slate-800 rounded-full py-2.5 pl-10 pr-4 text-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/60 focus:border-sky-400/60 transition bn">
+      </div>
+
+      <button onclick="openTrackOrder()" title="Track Order" class="relative w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center hover:border-emerald-400/60 hover:text-emerald-400 transition shrink-0">
+        <i class="fa-solid fa-truck-fast"></i>
+      </button>
+
+      <button onclick="toggleWishlistPanel()" class="relative w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center hover:border-amber-400/60 hover:text-amber-400 transition shrink-0">
+        <i class="fa-solid fa-heart"></i>
+        <span id="wishlistCount" class="absolute -top-1.5 -right-1.5 bg-amber-400 text-slate-950 text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center hidden">0</span>
+      </button>
+
+      <button onclick="openCart()" class="relative w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center hover:border-sky-400/60 hover:text-sky-400 transition shrink-0">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span id="cartCount" class="absolute -top-1.5 -right-1.5 bg-sky-400 text-slate-950 text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center hidden">0</span>
+      </button>
+
+      <div id="authContainer" class="shrink-0"></div>
+    </div>
+
+    <!-- Direct Telegram & Call Support Buttons (Now placed above the categories) -->
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <a id="inlineTelegramBtn" href="https://t.me/" target="_blank" rel="noopener"
+        class="flex-1 flex items-center justify-center gap-1.5 bg-sky-500/15 border border-sky-500/40 hover:bg-sky-500/25 text-sky-400 text-xs font-semibold py-2 rounded-xl transition shadow-md">
+        <i class="fa-brands fa-telegram text-base"></i> Telegram Support
+      </a>
+      <a id="inlineCallBtn" href="tel:01700000000"
+        class="flex-1 flex items-center justify-center gap-1.5 bg-emerald-500/15 border border-emerald-500/40 hover:bg-emerald-500/25 text-emerald-400 text-xs font-semibold py-2 rounded-xl transition shadow-md">
+        <i class="fa-solid fa-phone text-xs"></i> Support Call
+      </a>
+    </div>
+
+    <!-- Category Nav (Now placed below the buttons) -->
+    <div id="categoryNav" class="mt-2.5 flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+  </div>
+</header>
+
+<!-- ============================= MAIN ============================= -->
+<main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 opacity-0 animate-fade-in" style="animation-delay: 0.3s; animation-fill-mode: forwards;">
+
+  <section class="mb-6 rounded-2xl overflow-hidden relative bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 border border-slate-800 p-6 sm:p-8">
+    <div class="absolute -top-10 -right-10 w-56 h-56 bg-sky-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-10 -left-10 w-56 h-56 bg-amber-500/10 rounded-full blur-3xl"></div>
+    <div class="relative">
+      <p class="text-sky-400 text-xs font-semibold tracking-widest uppercase mb-2">Fast • Trusted • Nationwide Delivery</p>
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-50">Shop the best deals, <span class="text-amber-400 price-glow">today.</span></h1>
+      <p class="text-slate-400 mt-2 text-sm sm:text-base bn">সেরা দামে, সেরা পণ্য — আপনার দোরগোড়ায়।</p>
+    </div>
+  </section>
+
+  <!-- Products Header -->
+  <div class="flex items-center justify-between gap-3 mb-4">
+    <h2 class="text-lg sm:text-xl font-bold text-slate-100 flex items-center gap-2">
+      <span id="productsHeading">All Products</span>
+      <span id="resultCount" class="text-slate-500 text-sm font-normal"></span>
+    </h2>
+  </div>
+
+  <!-- Product Grid -->
+  <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"></div>
+
+  <div id="emptyState" class="hidden flex-col items-center justify-center py-20 text-center">
+    <i class="fa-solid fa-box-open text-5xl text-slate-700 mb-4"></i>
+    <p class="text-slate-400">No products found. Try a different search or category.</p>
+  </div>
+</main>
+
+<footer class="border-t border-slate-800 mt-10 py-6 text-center text-slate-500 text-xs">
+  <p>&copy; <span id="year"></span> Jihad Gadget Lab — All rights reserved.</p>
+</footer>
+
+<!-- ============================= PRODUCT DETAIL MODAL ============================= -->
+<div id="productModalOverlay" class="modal-overlay hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm items-center justify-center p-3">
+  <div class="glass-strong border border-slate-800 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto animate-slide-up">
+    <div class="flex justify-end p-3 sticky top-0 glass-strong z-10">
+      <button onclick="closeProductModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div id="productModalBody" class="p-5 sm:p-6 pt-0 grid sm:grid-cols-2 gap-6"></div>
+  </div>
+</div>
+
+<!-- ============================= WISHLIST PANEL ============================= -->
+<div id="wishlistOverlay" class="modal-overlay hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm" onclick="if(event.target===this) toggleWishlistPanel()"></div>
+<aside id="wishlistDrawer" class="drawer fixed top-0 right-0 z-50 h-full w-full max-w-sm glass-strong border-l border-slate-800 translate-x-full flex flex-col">
+  <div class="flex items-center justify-between p-4 border-b border-slate-800">
+    <h3 class="font-bold text-lg flex items-center gap-2"><i class="fa-solid fa-heart text-amber-400"></i> Wishlist</h3>
+    <button onclick="toggleWishlistPanel()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  <div id="wishlistItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+</aside>
+
+<!-- ============================= TRACK ORDER MODAL ============================= -->
+<div id="trackOrderOverlay" class="modal-overlay hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm items-center justify-center p-3">
+  <div class="glass-strong border border-slate-800 rounded-2xl max-w-md w-full max-h-[85vh] overflow-y-auto animate-slide-up">
+    <div class="flex items-center justify-between p-4 border-b border-slate-800 sticky top-0 glass-strong z-10">
+      <h3 class="font-bold text-lg flex items-center gap-2"><i class="fa-solid fa-truck-fast text-emerald-400"></i>Track Your Order</h3>
+      <button onclick="closeTrackOrder()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="p-5">
+      <p class="text-xs text-slate-400 mb-3">Enter the mobile number you used while ordering. All your orders and their current status will show up instantly.</p>
+      <div class="flex gap-2">
+        <input id="trackPhoneInput" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel"
+          onkeydown="if(event.key==='Enter') trackOrdersByPhone()"
+          class="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/60">
+        <button onclick="trackOrdersByPhone()" class="bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold px-4 rounded-lg transition shrink-0">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+      </div>
+
+      <div id="trackResults" class="mt-5 space-y-3"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= CART DRAWER ============================= -->
+<div id="cartOverlay" class="modal-overlay hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm" onclick="if(event.target===this) closeCart()"></div>
+<aside id="cartDrawer" class="drawer fixed top-0 right-0 z-50 h-full w-full max-w-md glass-strong border-l border-slate-800 translate-x-full flex flex-col">
+  <div class="flex items-center justify-between p-4 border-b border-slate-800">
+    <h3 class="font-bold text-lg flex items-center gap-2"><i class="fa-solid fa-cart-shopping text-sky-400"></i> Your Cart</h3>
+    <button onclick="closeCart()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+  <div id="cartSummary" class="border-t border-slate-800 p-4 space-y-2 text-sm">
+    <div class="flex justify-between text-slate-400"><span>Subtotal</span><span id="cartSubtotal">৳0</span></div>
+    <div class="flex justify-between text-slate-400"><span>Shipping</span><span id="cartShipping">৳0</span></div>
+    <div class="flex justify-between text-base font-bold pt-2 border-t border-slate-800">
+      <span>Total</span><span id="cartTotal" class="text-amber-400 price-glow">৳0</span>
+    </div>
+    <button onclick="openCheckout()" class="w-full mt-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold py-3 rounded-xl shadow-glow-amber transition">
+      Proceed to Checkout
+    </button>
+  </div>
+</aside>
+
+<!-- ============================= CHECKOUT MODAL ============================= -->
+<div id="checkoutOverlay" class="modal-overlay hidden fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm items-center justify-center p-3">
+  <div class="glass-strong border border-slate-800 rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto animate-slide-up">
+    <div class="flex items-center justify-between p-4 border-b border-slate-800 sticky top-0 glass-strong z-10">
+      <h3 class="font-bold text-lg"><i class="fa-solid fa-truck-fast text-sky-400 mr-2"></i>Checkout</h3>
+      <button onclick="closeCheckout()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <form id="checkoutForm" class="p-5 space-y-4" onsubmit="return submitOrder(event)">
+      <div>
+        <label class="text-xs text-slate-400 mb-1 block">Full Name *</label>
+        <input required id="custName" type="text" placeholder="e.g. Rahim Uddin"
+          class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400/60">
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 mb-1 block">Mobile Number *</label>
+        <input required id="custPhone" type="tel" placeholder="01XXXXXXXXX" pattern="[0-9]{11}"
+          class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400/60">
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 mb-1 block">Delivery Address *</label>
+        <textarea required id="custAddress" rows="2" placeholder="House, Road, Area, City"
+          class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400/60"></textarea>
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 mb-1 block">Order Notes (optional)</label>
+        <textarea id="custNotes" rows="2" placeholder="Any special instructions"
+          class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400/60"></textarea>
+      </div>
+
+      <div>
+        <label class="text-xs text-slate-400 mb-2 block">Payment Method *</label>
+        <div id="paymentMethods" class="grid grid-cols-3 gap-2"></div>
+      </div>
+
+      <div id="codAlert" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
+        <i class="fa-solid fa-triangle-exclamation mr-1"></i> COD is currently unavailable.
+      </div>
+
+      <div id="mfsDetails" class="hidden space-y-3 bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-slate-400">Send Money to:</span>
+          <button type="button" id="copyNumberBtn" onclick="copyMfsNumber()" class="flex items-center gap-1.5 text-sky-400 font-semibold hover:text-sky-300">
+            <span id="mfsNumberText">—</span> <i class="fa-regular fa-copy"></i>
+          </button>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 mb-1 block">Transaction ID (TrxID) *</label>
+          <input id="trxId" type="text" placeholder="e.g. 8N7A6B5C4D"
+            class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400/60">
+        </div>
+      </div>
+
+      <div class="border-t border-slate-800 pt-4 space-y-1 text-sm">
+        <div class="flex justify-between text-slate-400"><span>Subtotal</span><span id="chkSubtotal">৳0</span></div>
+        <div class="flex justify-between text-slate-400"><span>Shipping</span><span id="chkShipping">৳0</span></div>
+        <div class="flex justify-between text-base font-bold"><span>Total</span><span id="chkTotal" class="text-amber-400">৳0</span></div>
+      </div>
+
+      <button type="submit" id="placeOrderBtn"
+        class="w-full bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 text-slate-950 font-bold py-3 rounded-xl shadow-glow-sky transition disabled:opacity-50 disabled:cursor-not-allowed">
+        Place Order
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ============================= FIREBASE + APP LOGIC ============================= -->
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDm4Ie1oTC8ONrsbYOORZlKAndkFmFS8sM",
+  authDomain: "shopnest-bd-38936.firebaseapp.com",
+  databaseURL: "https://shopnest-bd-38936-default-rtdb.firebaseio.com",
+  projectId: "shopnest-bd-38936",
+  storageBucket: "shopnest-bd-38936.firebasestorage.app",
+  messagingSenderId: "565623785437",
+  appId: "1:565623785437:web:843686e86716d28b6b5834",
+  measurementId: "G-835KZ4P3T6"
+};
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+const db = firebase.database();
+const auth = firebase.auth();
+
+let PRODUCTS = {};          
+let CATEGORIES = [];        
+let SETTINGS = { notice: '', codStatus: true, payment: { bkash: '', nagad: '' }, shippingFee: 60 };
+
+let cart = JSON.parse(localStorage.getItem('cart') || '{}');           
+let wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');   
+
+let activeCategory = 'all';
+let searchTerm = '';
+let selectedPayment = null; 
+let isRegisterMode = false;
+
+document.getElementById('year').textContent = new Date().getFullYear();
+
+function toggleAuthMode() {
+  isRegisterMode = !isRegisterMode;
+  document.getElementById('nameFieldContainer').classList.toggle('hidden', !isRegisterMode);
+  document.getElementById('authSubmitBtn').textContent = isRegisterMode ? 'Register' : 'Login';
+  document.getElementById('toggleAuthText').textContent = isRegisterMode ? 'ইতিমধ্যে অ্যাকাউন্ট আছে?' : 'Account নেই?';
+  document.getElementById('toggleAuthBtn').textContent = isRegisterMode ? 'Login করুন' : 'Register করুন';
+}
+
+function handleEmailAuth() {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value.trim();
+  const name = document.getElementById('authName').value.trim();
+
+  if (!email || !password) {
+    showToast('দয়া করে ইমেইল এবং পাসওয়ার্ড দিন', 'error');
+    return;
+  }
+
+  if (isRegisterMode) {
+    auth.createUserWithEmailAndPassword(email, password)
+      .then((userCredential) => {
+        const user = userCredential.user;
+        if (name) { return user.updateProfile({ displayName: name }); }
+      })
+      .then(() => { showToast('সফলভাবে অ্যাকাউন্ট তৈরি হয়েছে!', 'success'); })
+      .catch((error) => { showToast(error.message, 'error'); });
+  } else {
+    auth.signInWithEmailAndPassword(email, password)
+      .then(() => { showToast('সফলভাবে লগইন হয়েছে!', 'success'); })
+      .catch((error) => { showToast('লগইন ব্যর্থ হয়েছে। পাসওয়ার্ড বা ইমেইল চেক করুন।', 'error'); });
+  }
+}
+
+function logoutUser() {
+  auth.signOut().then(() => { showToast('Logged out successfully', 'info'); }).catch((error) => { console.error(error); });
+}
+
+auth.onAuthStateChanged((user) => {
+  const welcome = document.getElementById('welcomeScreen');
+  const authContainer = document.getElementById('authContainer');
+
+  if (user) {
+    if (welcome) {
+      welcome.style.opacity = '0';
+      document.body.style.overflow = ''; 
+      setTimeout(() => { welcome.style.display = 'none'; }, 500); 
+    }
+    authContainer.innerHTML = `
+      <div class="flex items-center gap-2">
+        <button onclick="logoutUser()" title="Logout" class="w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center hover:border-red-400/60 hover:text-red-400 transition text-sm">
+          <i class="fa-solid fa-power-off"></i>
+        </button>
+      </div>`;
+    const custNameInput = document.getElementById('custName');
+    if (custNameInput && !custNameInput.value) { custNameInput.value = user.displayName || ''; }
+  } else {
+    if (welcome) {
+      welcome.style.display = 'flex';
+      welcome.style.opacity = '1';
+      document.body.style.overflow = 'hidden';
+    }
+    authContainer.innerHTML = '';
+  }
+});
+
+function showToast(msg, type = 'info') {
+  const colors = {
+    success: 'border-emerald-500/50 text-emerald-300',
+    error: 'border-amber-500/50 text-amber-300',
+    info: 'border-sky-500/50 text-sky-300'
+  };
+  const icons = { success: 'fa-circle-check', error: 'fa-triangle-exclamation', info: 'fa-circle-info' };
+  const el = document.createElement('div');
+  el.className = `glass ${colors[type]} border rounded-xl px-4 py-3 text-sm shadow-lg animate-fade-in flex items-center gap-2 max-w-xs`;
+  el.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 300); }, 2800);
+}
+
+function loadDynamicLogo(url) {
+  const headerImg = document.getElementById('appLogoImg');
+  const headerFallback = document.getElementById('appLogoFallback');
+  const welcomeImg = document.getElementById('welcomeLogoImg');
+  const welcomeFallback = document.getElementById('welcomeLogoFallback');
+
+  if (url && String(url).trim()) {
+    headerImg.src = url;
+    headerImg.classList.remove('hidden');
+    headerFallback.classList.add('hidden');
+    welcomeImg.src = url;
+    welcomeImg.classList.remove('hidden');
+    welcomeFallback.classList.add('hidden');
+  } else {
+    headerImg.classList.add('hidden');
+    headerFallback.classList.remove('hidden');
+    welcomeImg.classList.add('hidden');
+    welcomeFallback.classList.remove('hidden');
+  }
+}
+
+// Firebase Listeners
+db.ref('settings/logoUrl').on('value', snap => { loadDynamicLogo(snap.val()); });
+
+db.ref('settings/notice').on('value', snap => {
+  const notice = snap.val();
+  const bar = document.getElementById('noticeBar');
+  const text = document.getElementById('noticeText');
+  if (notice && String(notice).trim()) {
+    text.textContent = notice;
+    bar.classList.remove('hidden');
+  } else { bar.classList.add('hidden'); }
+});
+
+db.ref('settings/codStatus').on('value', snap => {
+  SETTINGS.codStatus = snap.val() !== false; 
+  renderPaymentMethods();
+});
+
+db.ref('settings/payment').on('value', snap => {
+  SETTINGS.payment = snap.val() || { bkash: '', nagad: '' };
+  if (selectedPayment === 'bkash' || selectedPayment === 'nagad') updateMfsPanel();
+});
+
+db.ref('settings/shippingFee').on('value', snap => {
+  if (snap.val() !== null) SETTINGS.shippingFee = Number(snap.val());
+  renderCartSummary();
+});
+
+// Admin controlled Telegram & Phone Support
+db.ref('settings').on('value', snap => {
+  const settings = snap.val() || {};
+  const telegramBtn = document.getElementById('inlineTelegramBtn');
+  const callBtn = document.getElementById('inlineCallBtn');
+
+  const telegramUrl = (settings.telegramLink || settings.support?.telegramUrl || '').trim();
+  const phone = (settings.supportPhone || settings.support?.phone || '').trim();
+
+  if (telegramUrl) {
+    telegramBtn.href = telegramUrl;
+  }
+  if (phone) {
+    callBtn.href = 'tel:' + phone;
+  }
+});
+
+db.ref('categories').on('value', snap => {
+  const val = snap.val() || {};
+  CATEGORIES = Object.keys(val).map(key => ({ id: key, ...val[key] }));
+  renderCategoryNav();
+});
+
+db.ref('products').on('value', snap => {
+  PRODUCTS = snap.val() || {};
+  renderProducts();
+  syncCartWithStock();
+});
+
+function renderCategoryNav() {
+  const nav = document.getElementById('categoryNav');
+  const allBtn = `
+    <button onclick="setCategory('all')" data-cat="all"
+      class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition
+      ${activeCategory === 'all' ? 'bg-amber-400 text-slate-950 border-amber-400' : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-sky-400/60'}">
+      All
+    </button>`;
+  const catBtns = CATEGORIES.map(c => `
+    <button onclick="setCategory('${c.id}')" data-cat="${c.id}"
+      class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition bn
+      ${activeCategory === c.id ? 'bg-amber-400 text-slate-950 border-amber-400' : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-sky-400/60'}">
+      ${c.icon ? `<i class="fa-solid ${c.icon} mr-1"></i>` : ''}${c.name || c.id}
+    </button>`).join('');
+  nav.innerHTML = allBtn + catBtns;
+}
+
+function setCategory(catId) {
+  activeCategory = catId;
+  renderCategoryNav();
+  renderProducts();
+}
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchTerm = e.target.value.trim().toLowerCase();
+  renderProducts();
+});
+
+function money(n) {
+  return '৳' + Number(n || 0).toLocaleString('en-BD');
+}
+
+function getFilteredProducts() {
+  return Object.entries(PRODUCTS).filter(([id, p]) => {
+    const matchesCategory = activeCategory === 'all' || p.category === activeCategory;
+    const matchesSearch = !searchTerm || (p.title || '').toLowerCase().includes(searchTerm);
+    return matchesCategory && matchesSearch;
+  });
+}
+
+function renderProducts() {
+  const grid = document.getElementById('productGrid');
+  const empty = document.getElementById('emptyState');
+  const filtered = getFilteredProducts();
+
+  document.getElementById('resultCount').textContent = filtered.length ? `(${filtered.length})` : '';
+  document.getElementById('productsHeading').textContent =
+    activeCategory === 'all' ? 'All Products' : (CATEGORIES.find(c => c.id === activeCategory)?.name || 'Products');
+
+  if (!filtered.length) {
+    grid.innerHTML = '';
+    empty.classList.remove('hidden');
+    empty.classList.add('flex');
+    return;
+  }
+  empty.classList.add('hidden');
+  empty.classList.remove('flex');
+
+  grid.innerHTML = filtered.map(([id, p]) => productCard(id, p)).join('');
+}
+
+function productCard(id, p) {
+  const stock = Number(p.stock ?? 0);
+  const inStock = stock > 0;
+  const currentPrice = Number(p.price || 0);
+  const oldPrice = Number(p.oldPrice || 0);
+  const hasDiscount = oldPrice > currentPrice;
+  const discountPercent = hasDiscount ? Math.round(((oldPrice - currentPrice) / oldPrice) * 100) : 0;
+  const isWished = wishlist.includes(id);
+
+  return `
+  <div class="group bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden hover:border-sky-400/50 hover:shadow-glow-sky transition-all duration-200 flex flex-col animate-fade-in">
+    <div class="relative aspect-square bg-slate-800 overflow-hidden cursor-pointer" onclick="openProductModal('${id}')">
+      <img src="${p.image || 'https://placehold.co/400x400/0f172a/64748b?text=No+Image'}" alt="${escapeHtml(p.title)}"
+        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+      ${hasDiscount ? `<div class="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">${discountPercent}% OFF</div>` : ''}
+      <button onclick="event.stopPropagation(); toggleWishlist('${id}')"
+        class="absolute top-2 right-2 w-8 h-8 rounded-full glass flex items-center justify-center ${isWished ? 'text-amber-400' : 'text-slate-300'} hover:text-amber-400 transition">
+        <i class="fa-${isWished ? 'solid' : 'regular'} fa-heart text-sm"></i>
+      </button>
+      ${!inStock ? `<div class="absolute inset-0 bg-slate-950/70 flex items-center justify-center"><span class="text-xs font-bold text-slate-300 bg-slate-800 px-3 py-1 rounded-full">Out of Stock</span></div>` : ''}
+    </div>
+    <div class="p-3 flex flex-col flex-1">
+      <h3 onclick="openProductModal('${id}')" class="text-sm font-semibold text-slate-100 line-clamp-2 cursor-pointer hover:text-sky-400 transition bn">${escapeHtml(p.title)}</h3>
+      <div class="mt-1.5 flex items-center gap-2">
+        <span class="text-amber-400 font-extrabold price-glow">${money(currentPrice)}</span>
+        ${hasDiscount ? `<span class="text-slate-500 text-xs line-through">${money(oldPrice)}</span>` : ''}
+      </div>
+      <p class="text-[11px] mt-1 ${inStock ? 'text-emerald-400' : 'text-slate-500'}">
+        <i class="fa-solid ${inStock ? 'fa-circle-check' : 'fa-circle-xmark'} mr-1"></i>${inStock ? stock + ' in stock' : 'Out of stock'}
+      </p>
+      <div class="mt-auto pt-3 grid grid-cols-2 gap-2">
+        <button ${!inStock ? 'disabled' : ''} onclick="addToCart('${id}', 1)"
+          class="text-xs font-semibold py-2 rounded-lg border border-sky-400/40 text-sky-400 hover:bg-sky-400 hover:text-slate-950 transition disabled:opacity-40 disabled:cursor-not-allowed">
+          <i class="fa-solid fa-cart-plus mr-1"></i>Add
+        </button>
+        <button ${!inStock ? 'disabled' : ''} onclick="buyNow('${id}')"
+          class="text-xs font-semibold py-2 rounded-lg bg-amber-400 text-slate-950 hover:bg-amber-300 transition disabled:opacity-40 disabled:cursor-not-allowed">
+          Buy Now
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function escapeHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str || '';
+  return d.innerHTML;
+}
+
+let modalQty = 1;
+function openProductModal(id) {
+  const p = PRODUCTS[id];
+  if (!p) return;
+  modalQty = 1;
+  const stock = Number(p.stock ?? 0);
+  const inStock = stock > 0;
+  const currentPrice = Number(p.price || 0);
+  const oldPrice = Number(p.oldPrice || 0);
+  const hasDiscount = oldPrice > currentPrice;
+  const discountPercent = hasDiscount ? Math.round(((oldPrice - currentPrice) / oldPrice) * 100) : 0;
+
+  document.getElementById('productModalBody').innerHTML = `
+    <div class="rounded-xl overflow-hidden bg-slate-800 aspect-square relative">
+      <img src="${p.image || 'https://placehold.co/500x500/0f172a/64748b?text=No+Image'}" class="w-full h-full object-cover" alt="${escapeHtml(p.title)}">
+      ${hasDiscount ? `<div class="absolute top-3 left-3 bg-red-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow">${discountPercent}% OFF</div>` : ''}
+    </div>
+    <div class="flex flex-col">
+      <h2 class="text-xl font-bold text-slate-50 bn">${escapeHtml(p.title)}</h2>
+      <div class="mt-2 flex items-center gap-3">
+        <span class="text-2xl font-extrabold text-amber-400 price-glow">${money(currentPrice)}</span>
+        ${hasDiscount ? `<span class="text-slate-400 text-base line-through">${money(oldPrice)}</span>` : ''}
+      </div>
+      <p class="text-xs mt-2 ${inStock ? 'text-emerald-400' : 'text-red-400'}">
+        <i class="fa-solid ${inStock ? 'fa-circle-check' : 'fa-circle-xmark'} mr-1"></i>${inStock ? stock + ' in stock' : 'Out of stock'}
+      </p>
+      <p class="text-slate-400 text-sm mt-3 leading-relaxed bn">${escapeHtml(p.description || 'No description available.')}</p>
+
+      <div class="mt-5 flex items-center gap-3">
+        <span class="text-xs text-slate-400">Quantity</span>
+        <div class="flex items-center border border-slate-800 rounded-lg overflow-hidden">
+          <button onclick="changeModalQty(-1, ${stock})" class="w-8 h-8 hover:bg-slate-800 transition">−</button>
+          <span id="modalQtyDisplay" class="w-10 text-center text-sm font-semibold">1</span>
+          <button onclick="changeModalQty(1, ${stock})" class="w-8 h-8 hover:bg-slate-800 transition">+</button>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 gap-3">
+        <button ${!inStock ? 'disabled' : ''} onclick="addToCart('${id}', modalQty); closeProductModal();"
+          class="py-2.5 rounded-xl border border-sky-400/40 text-sky-400 font-semibold hover:bg-sky-400 hover:text-slate-950 transition disabled:opacity-40">
+          <i class="fa-solid fa-cart-plus mr-1"></i>Add to Cart
+        </button>
+        <button ${!inStock ? 'disabled' : ''} onclick="cart['${id}']=modalQty; saveCart(); closeProductModal(); openCheckout();"
+          class="py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold hover:bg-amber-300 transition disabled:opacity-40">
+          Buy Now
+        </button>
+      </div>
+    </div>`;
+
+  document.getElementById('productModalOverlay').classList.remove('hidden');
+  document.getElementById('productModalOverlay').classList.add('flex');
+}
+
+function changeModalQty(delta, stock) {
+  modalQty = Math.max(1, Math.min(stock || 99, modalQty + delta));
+  document.getElementById('modalQtyDisplay').textContent = modalQty;
+}
+
+function closeProductModal() {
+  document.getElementById('productModalOverlay').classList.add('hidden');
+  document.getElementById('productModalOverlay').classList.remove('flex');
+}
+
+function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); updateCartCount(); renderCart(); }
+function saveWishlist() { localStorage.setItem('wishlist', JSON.stringify(wishlist)); updateWishlistCount(); renderWishlist(); renderProducts(); }
+
+function addToCart(id, qty = 1) {
+  const p = PRODUCTS[id];
+  if (!p) return;
+  const stock = Number(p.stock ?? 0);
+  const current = cart[id] || 0;
+  const next = Math.min(stock, current + qty);
+  if (next <= 0) { showToast('Out of stock', 'error'); return; }
+  cart[id] = next;
+  saveCart();
+  showToast(`${p.title} added to cart`, 'success');
+}
+
+function buyNow(id) { addToCart(id, 1); openCheckout(); }
+
+function updateCartQty(id, qty) {
+  const p = PRODUCTS[id];
+  const stock = Number(p?.stock ?? 99);
+  if (qty <= 0) { delete cart[id]; }
+  else { cart[id] = Math.min(qty, stock); }
+  saveCart();
+}
+
+function removeFromCart(id) { delete cart[id]; saveCart(); }
+
+function syncCartWithStock() {
+  Object.keys(cart).forEach(id => {
+    const p = PRODUCTS[id];
+    if (!p) { delete cart[id]; return; }
+    const stock = Number(p.stock ?? 0);
+    if (stock <= 0) delete cart[id];
+    else if (cart[id] > stock) cart[id] = stock;
+  });
+  saveCart();
+}
+
+function updateCartCount() {
+  const count = Object.values(cart).reduce((a, b) => a + b, 0);
+  const el = document.getElementById('cartCount');
+  el.textContent = count;
+  el.classList.toggle('hidden', count === 0);
+}
+
+function updateWishlistCount() {
+  const el = document.getElementById('wishlistCount');
+  el.textContent = wishlist.length;
+  el.classList.toggle('hidden', wishlist.length === 0);
+}
+
+function toggleWishlist(id) {
+  const idx = wishlist.indexOf(id);
+  if (idx > -1) wishlist.splice(idx, 1);
+  else wishlist.push(id);
+  saveWishlist();
+}
+
+function getCartTotals() {
+  let subtotal = 0;
+  Object.entries(cart).forEach(([id, qty]) => {
+    const p = PRODUCTS[id];
+    if (!p) return;
+    subtotal += Number(p.price || 0) * qty;
+  });
+  const shipping = subtotal > 0 ? Number(SETTINGS.shippingFee || 0) : 0;
+  return { subtotal, shipping, total: subtotal + shipping };
+}
+
+function renderCart() {
+  const container = document.getElementById('cartItems');
+  const entries = Object.entries(cart).filter(([id]) => PRODUCTS[id]);
+
+  if (!entries.length) {
+    container.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center text-slate-500 py-16">
+      <i class="fa-solid fa-cart-shopping text-4xl mb-3"></i><p>Your cart is empty</p></div>`;
+  } else {
+    container.innerHTML = entries.map(([id, qty]) => {
+      const p = PRODUCTS[id];
+      const price = Number(p.price || 0);
+      return `
+      <div class="flex gap-3 bg-slate-900/60 border border-slate-800 rounded-xl p-2.5">
+        <img src="${p.image || 'https://placehold.co/100'}" class="w-16 h-16 rounded-lg object-cover shrink-0">
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium text-slate-100 truncate bn">${escapeHtml(p.title)}</p>
+          <p class="text-amber-400 font-bold text-sm mt-0.5">${money(price)}</p>
+          <div class="flex items-center justify-between mt-1.5">
+            <div class="flex items-center border border-slate-800 rounded-lg overflow-hidden">
+              <button onclick="updateCartQty('${id}', ${qty - 1})" class="w-6 h-6 text-xs hover:bg-slate-800">−</button>
+              <span class="w-7 text-center text-xs">${qty}</span>
+              <button onclick="updateCartQty('${id}', ${qty + 1})" class="w-6 h-6 text-xs hover:bg-slate-800">+</button>
+            </div>
+            <button onclick="removeFromCart('${id}')" class="text-slate-500 hover:text-red-400 text-xs"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  renderCartSummary();
+}
+
+function renderCartSummary() {
+  const { subtotal, shipping, total } = getCartTotals();
+  document.getElementById('cartSubtotal').textContent = money(subtotal);
+  document.getElementById('cartShipping').textContent = money(shipping);
+  document.getElementById('cartTotal').textContent = money(total);
+}
+
+function renderWishlist() {
+  const container = document.getElementById('wishlistItems');
+  if (!wishlist.length) {
+    container.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center text-slate-500 py-16">
+      <i class="fa-solid fa-heart text-4xl mb-3"></i><p>No wishlist items yet</p></div>`;
+    return;
+  }
+  container.innerHTML = wishlist.filter(id => PRODUCTS[id]).map(id => {
+    const p = PRODUCTS[id];
+    const price = Number(p.price || 0);
+    return `
+    <div class="flex gap-3 bg-slate-900/60 border border-slate-800 rounded-xl p-2.5">
+      <img src="${p.image || 'https://placehold.co/100'}" class="w-16 h-16 rounded-lg object-cover shrink-0 cursor-pointer" onclick="openProductModal('${id}')">
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-medium text-slate-100 truncate bn">${escapeHtml(p.title)}</p>
+        <p class="text-amber-400 font-bold text-sm mt-0.5">${money(price)}</p>
+        <div class="flex gap-2 mt-1.5">
+          <button onclick="addToCart('${id}',1)" class="text-[11px] px-2 py-1 rounded-md border border-sky-400/40 text-sky-400 hover:bg-sky-400 hover:text-slate-950 transition">Add to Cart</button>
+          <button onclick="toggleWishlist('${id}')" class="text-[11px] px-2 py-1 rounded-md border border-slate-700 text-slate-400 hover:text-red-400 hover:border-red-400/50 transition">Remove</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openCart() {
+  renderCart();
+  document.getElementById('cartOverlay').classList.remove('hidden');
+  document.getElementById('cartDrawer').classList.remove('translate-x-full');
+}
+function closeCart() {
+  document.getElementById('cartOverlay').classList.add('hidden');
+  document.getElementById('cartDrawer').classList.add('translate-x-full');
+}
+function toggleWishlistPanel() {
+  const drawer = document.getElementById('wishlistDrawer');
+  const overlay = document.getElementById('wishlistOverlay');
+  const isOpen = !drawer.classList.contains('translate-x-full');
+  if (isOpen) {
+    drawer.classList.add('translate-x-full');
+    overlay.classList.add('hidden');
+  } else {
+    renderWishlist();
+    drawer.classList.remove('translate-x-full');
+    overlay.classList.remove('hidden');
+  }
+}
+
+function openTrackOrder() {
+  document.getElementById('trackOrderOverlay').classList.remove('hidden');
+  document.getElementById('trackOrderOverlay').classList.add('flex');
+  document.getElementById('trackResults').innerHTML = '';
+  setTimeout(() => document.getElementById('trackPhoneInput').focus(), 100);
+}
+function closeTrackOrder() {
+  document.getElementById('trackOrderOverlay').classList.add('hidden');
+  document.getElementById('trackOrderOverlay').classList.remove('flex');
+}
+
+function trackStatusColor(status) {
+  return {
+    Pending: 'bg-amber-500/15 text-amber-400',
+    Processing: 'bg-sky-500/15 text-sky-400',
+    Delivered: 'bg-emerald-500/15 text-emerald-400',
+    Cancelled: 'bg-red-500/15 text-red-400',
+  }[status] || 'bg-slate-700 text-slate-300';
+}
+
+function trackOrdersByPhone() {
+  const phone = document.getElementById('trackPhoneInput').value.trim();
+  const results = document.getElementById('trackResults');
+  if (!phone) { showToast('Please enter your mobile number', 'error'); return; }
+
+  results.innerHTML = `<div class="flex items-center justify-center py-8 text-slate-500 text-sm"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Searching...</div>`;
+
+  db.ref('orders').once('value').then(snap => {
+    const all = snap.val() || {};
+    const matches = Object.entries(all)
+      .filter(([, o]) => (o.customer?.phone || '').trim() === phone)
+      .sort((a, b) => (b[1].timestamp || 0) - (a[1].timestamp || 0));
+
+    if (!matches.length) {
+      results.innerHTML = `<div class="text-center py-8 text-slate-500"><i class="fa-solid fa-box-open text-3xl mb-2"></i><p class="text-sm">No orders found for this number.</p></div>`;
+      return;
+    }
+
+    results.innerHTML = matches.map(([id, o]) => {
+      const itemCount = (o.items || []).reduce((s, i) => s + Number(i.quantity || 0), 0);
+      const d = o.timestamp ? new Date(o.timestamp).toLocaleString('en-BD', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+      return `
+      <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="font-bold text-sm text-sky-400">#${escapeHtml(o.orderId || id)}</p>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${trackStatusColor(o.status)}">${escapeHtml(o.status || 'Pending')}</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">${itemCount} item(s) &middot; ${d}</p>
+        <p class="text-amber-400 font-extrabold mt-1.5">${money(o.totalPrice)}</p>
+      </div>`;
+    }).join('');
+  }).catch(() => {
+    results.innerHTML = `<p class="text-red-400 text-sm text-center py-6">Failed to fetch orders. Please try again.</p>`;
+  });
+}
+
+function renderPaymentMethods() {
+  const container = document.getElementById('paymentMethods');
+  const methods = [
+    { id: 'cod', label: 'COD', icon: 'fa-truck', enabled: SETTINGS.codStatus },
+    { id: 'bkash', label: 'bKash', icon: 'fa-mobile-screen', enabled: true },
+    { id: 'nagad', label: 'Nagad', icon: 'fa-wallet', enabled: true },
+  ];
+  container.innerHTML = methods.map(m => `
+    <button type="button" onclick="selectPayment('${m.id}')" ${!m.enabled ? 'disabled' : ''}
+      data-method="${m.id}"
+      class="payment-btn flex flex-col items-center gap-1 py-3 rounded-xl border text-xs font-semibold transition
+      ${selectedPayment === m.id ? 'bg-sky-400 border-sky-400 text-slate-950' : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-sky-400/50'}
+      ${!m.enabled ? 'opacity-40 cursor-not-allowed' : ''}">
+      <i class="fa-solid ${m.icon}"></i>${m.label}
+    </button>`).join('');
+}
+
+function selectPayment(method) {
+  if (method === 'cod' && !SETTINGS.codStatus) {
+    document.getElementById('codAlert').classList.remove('hidden');
+    showToast('COD is currently unavailable', 'error');
+    return;
+  }
+  document.getElementById('codAlert').classList.add('hidden');
+  selectedPayment = method;
+  renderPaymentMethods();
+  updateMfsPanel();
+}
+
+function updateMfsPanel() {
+  const mfsBox = document.getElementById('mfsDetails');
+  if (selectedPayment === 'bkash' || selectedPayment === 'nagad') {
+    mfsBox.classList.remove('hidden');
+    document.getElementById('mfsNumberText').textContent = SETTINGS.payment?.[selectedPayment] || 'Not set';
+  } else {
+    mfsBox.classList.add('hidden');
+  }
+}
+
+function copyMfsNumber() {
+  const number = SETTINGS.payment?.[selectedPayment];
+  if (!number) return;
+  navigator.clipboard.writeText(number).then(() => showToast('Number copied!', 'success'));
+}
+
+function openCheckout() {
+  if (!Object.keys(cart).length) { showToast('Your cart is empty', 'error'); return; }
+  closeCart();
+  selectedPayment = null;
+  document.getElementById('mfsDetails').classList.add('hidden');
+  document.getElementById('codAlert').classList.add('hidden');
+  renderPaymentMethods();
+  const { subtotal, shipping, total } = getCartTotals();
+  document.getElementById('chkSubtotal').textContent = money(subtotal);
+  document.getElementById('chkShipping').textContent = money(shipping);
+  document.getElementById('chkTotal').textContent = money(total);
+  document.getElementById('checkoutOverlay').classList.remove('hidden');
+  document.getElementById('checkoutOverlay').classList.add('flex');
+}
+
+function closeCheckout() {
+  document.getElementById('checkoutOverlay').classList.add('hidden');
+  document.getElementById('checkoutOverlay').classList.remove('flex');
+}
+
+function generateOrderId() {
+  return 'ORD-' + Date.now().toString(36).toUpperCase() + '-' + Math.floor(Math.random() * 900 + 100);
+}
+
+function submitOrder(e) {
+  e.preventDefault();
+  if (!selectedPayment) { showToast('Please select a payment method', 'error'); return false; }
+  if (selectedPayment === 'cod' && !SETTINGS.codStatus) { showToast('COD is currently unavailable', 'error'); return false; }
+  if ((selectedPayment === 'bkash' || selectedPayment === 'nagad')) {
+    const trx = document.getElementById('trxId').value.trim();
+    if (!trx) { showToast('Please enter your Transaction ID', 'error'); return false; }
+  }
+  if (!Object.keys(cart).length) { showToast('Your cart is empty', 'error'); return false; }
+
+  const btn = document.getElementById('placeOrderBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Placing order...';
+
+  const { subtotal, shipping, total } = getCartTotals();
+  const items = Object.entries(cart).filter(([id]) => PRODUCTS[id]).map(([id, qty]) => {
+    const p = PRODUCTS[id];
+    const price = Number(p.price || 0);
+    return { productId: id, title: p.title, price, quantity: qty, lineTotal: price * qty };
+  });
+
+  const currentUser = auth.currentUser;
+  const order = {
+    orderId: generateOrderId(),
+    customer: {
+      name: document.getElementById('custName').value.trim(),
+      phone: document.getElementById('custPhone').value.trim(),
+      address: document.getElementById('custAddress').value.trim(),
+      notes: document.getElementById('custNotes').value.trim(),
+      email: currentUser ? currentUser.email : null,
+      uid: currentUser ? currentUser.uid : null,
+    },
+    items,
+    subtotal,
+    shippingFee: shipping,
+    totalPrice: total,
+    paymentMethod: selectedPayment,
+    trxId: (selectedPayment === 'bkash' || selectedPayment === 'nagad') ? document.getElementById('trxId').value.trim() : null,
+    status: 'Pending',
+    timestamp: Date.now(),
+    createdAt: new Date().toISOString(),
+  };
+
+  db.ref('orders/' + order.orderId).set(order)
+    .then(() => {
+      showToast('Order placed successfully!', 'success');
+      cart = {};
+      saveCart();
+      closeCheckout();
+      document.getElementById('checkoutForm').reset();
+      selectedPayment = null;
+    })
+    .catch(err => {
+      console.error(err);
+      showToast('Failed to place order. Try again.', 'error');
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.innerHTML = 'Place Order';
+    });
+
+  return false;
+}
+
+updateCartCount();
+updateWishlistCount();
+renderPaymentMethods();
+</script>
+</body>
+</html>
